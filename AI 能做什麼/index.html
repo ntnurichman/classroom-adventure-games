@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 能做什麼？您的智慧教學夥伴 - Antigravity</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --bg-card: rgba(17, 24, 39, 0.7);
+            --bg-card-hover: rgba(26, 36, 57, 0.85);
+            --primary: #ff6b00; /* Vibrant Warm Orange */
+            --primary-light: #ff9f43;
+            --primary-glow: rgba(255, 107, 0, 0.2);
+            --secondary: #ffc048; /* Warm Gold */
+            --secondary-glow: rgba(255, 192, 72, 0.15);
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 107, 0, 0.4);
+            --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+            --gradient-accent: linear-gradient(135deg, #ff6b00 0%, #ffbe1a 100%);
+            --gradient-card-border: linear-gradient(135deg, rgba(255, 107, 0, 0.3) 0%, rgba(255, 192, 72, 0.1) 100%);
+            --gradient-text: linear-gradient(135deg, #ffffff 40%, #ffb87a 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 107, 0, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        body {
+            font-family: 'Outfit', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.7;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 15%, rgba(255, 107, 0, 0.07) 0%, transparent 40%),
+                radial-gradient(circle at 90% 85%, rgba(255, 192, 72, 0.06) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(17, 24, 39, 0.5) 0%, var(--bg-color) 80%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+
+        /* Hero Section */
+        header {
+            text-align: center;
+            padding: 5rem 1rem 4rem;
+            position: relative;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.2rem;
+            background: rgba(255, 107, 0, 0.08);
+            border: 1px solid rgba(255, 107, 0, 0.3);
+            color: var(--primary-light);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 20px rgba(255, 107, 0, 0.1);
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 10px var(--primary);
+            animation: blink 1.5s infinite alternate;
+        }
+
+        @keyframes blink {
+            0% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.25;
+            margin-bottom: 1.5rem;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 800px;
+            margin: 0 auto;
+            font-weight: 300;
+            line-height: 1.8;
+        }
+
+        /* Intro Section */
+        .intro-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            margin-top: 2rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .intro-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-accent);
+        }
+
+        .intro-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        @media (max-width: 900px) {
+            .intro-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+            h1 {
+                font-size: 2.5rem;
+            }
+            .intro-card {
+                padding: 2rem;
+            }
+        }
+
+        .intro-text h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+        }
+
+        .intro-text h2 span.icon-wrapper {
+            background: var(--gradient-accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .intro-text p {
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+            font-size: 1.05rem;
+            text-align: justify;
+        }
+
+        .intro-text strong {
+            color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        .intro-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: 20px;
+            padding: 3rem;
+            border: 1px dashed rgba(255, 255, 255, 0.08);
+            position: relative;
+            min-height: 250px;
+        }
+
+        .avatar-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--gradient-accent);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 35px var(--primary-glow);
+            color: #0b0f19;
+            position: relative;
+            z-index: 2;
+        }
+
+        .avatar-circle .title-main {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+
+        .avatar-circle .title-sub {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-top: 4px;
+            opacity: 0.9;
+        }
+
+        .avatar-ring {
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            border: 2px dashed rgba(255, 192, 72, 0.25);
+            border-radius: 50%;
+            animation: rotate 25s linear infinite;
+        }
+
+        .avatar-ring-outer {
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border: 1px solid rgba(255, 107, 0, 0.1);
+            border-radius: 50%;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Section Titles */
+        .section-title {
+            text-align: center;
+            margin: 6rem 0 3rem;
+            position: relative;
+        }
+
+        .section-title h2 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-title p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 4px;
+            background: var(--gradient-accent);
+            margin: 1.25rem auto 0;
+            border-radius: 2px;
+        }
+
+        /* Capabilities Grid */
+        .grid-capabilities {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .grid-capabilities {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+        .cap-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .cap-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            border: 1px solid transparent;
+            background: var(--gradient-card-border) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+
+        .cap-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(255, 107, 0, 0.08);
+            background: var(--bg-card-hover);
+        }
+
+        .cap-card:hover::before {
+            opacity: 1;
+        }
+
+        .cap-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .cap-icon-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: rgba(255, 107, 0, 0.1);
+            border: 1px solid rgba(255, 107, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary-light);
+        }
+
+        .cap-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .cap-desc {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .cap-example {
+            background: rgba(255, 107, 0, 0.04);
+            border-left: 4px solid var(--primary);
+            padding: 1.25rem;
+            border-radius: 0 12px 12px 0;
+            border-top: 1px solid rgba(255, 107, 0, 0.05);
+            border-bottom: 1px solid rgba(255, 107, 0, 0.05);
+            border-right: 1px solid rgba(255, 107, 0, 0.05);
+        }
+
+        .example-tag {
+            font-weight: 800;
+            color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .example-text {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Interactive Prompt Simulator Section */
+        .simulator-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            margin-top: 3rem;
+            position: relative;
+        }
+
+        .sim-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+
+        .sim-tab-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sim-tab-btn:hover {
+            color: #ffffff;
+            border-color: rgba(255, 107, 0, 0.3);
+            background: rgba(255, 107, 0, 0.03);
+        }
+
+        .sim-tab-btn.active {
+            background: var(--gradient-accent);
+            color: #0b0f19;
+            border-color: transparent;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        .sim-content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .sim-content-wrapper {
+                grid-template-columns: 1fr;
+            }
+            .simulator-card {
+                padding: 2rem;
+            }
+        }
+
+        .sim-prompt-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .prompt-box {
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .prompt-box.dont {
+            background: rgba(239, 68, 68, 0.02);
+            border-left: 4px solid var(--accent-red);
+        }
+
+        .prompt-box.do {
+            background: rgba(16, 185, 129, 0.02);
+            border-left: 4px solid var(--accent-green);
+        }
+
+        .prompt-box-header {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dont .prompt-box-header { color: var(--accent-red); }
+        .do .prompt-box-header { color: var(--accent-green); }
+
+        .prompt-text {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            font-style: italic;
+        }
+
+        .prompt-explanation {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.75rem;
+            border-top: 1px dashed rgba(255, 255, 255, 0.08);
+            padding-top: 0.75rem;
+        }
+
+        .sim-output-column {
+            background: #07090f;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            min-height: 350px;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .output-title {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .output-dots {
+            display: flex;
+            gap: 5px;
+        }
+
+        .output-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #3b3f4c;
+        }
+        .output-dot:nth-child(1) { background-color: #ff5f56; }
+        .output-dot:nth-child(2) { background-color: #ffbd2e; }
+        .output-dot:nth-child(3) { background-color: #27c93f; }
+
+        .output-content {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            flex-grow: 1;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+            line-height: 1.6;
+        }
+
+        /* Recommended Extensions */
+        .extensions-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .extensions-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .ext-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .ext-card:hover {
+            border-color: rgba(255, 192, 72, 0.4);
+            transform: translateY(-4px);
+            background: var(--bg-card-hover);
+        }
+
+        .ext-icon-box {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255, 192, 72, 0.08);
+            border: 1px solid rgba(255, 192, 72, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .ext-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: #ffffff;
+        }
+
+        .ext-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+            flex-grow: 1;
+        }
+
+        .ext-badge {
+            background: rgba(255, 192, 72, 0.1);
+            color: var(--secondary);
+            font-size: 0.8rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 192, 72, 0.15);
+        }
+
+        /* Do's and Don'ts Section */
+        .interaction-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .interaction-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .box {
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+        }
+
+        .box-do {
+            border-top: 4px solid var(--accent-green);
+        }
+
+        .box-dont {
+            border-top: 4px solid var(--accent-red);
+        }
+
+        .box-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .box-do .box-title {
+            color: var(--accent-green);
+        }
+
+        .box-dont .box-title {
+            color: var(--accent-red);
+        }
+
+        .list-items {
+            list-style: none;
+        }
+
+        .list-items li {
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .list-items li:last-child {
+            margin-bottom: 0;
+        }
+
+        .list-items li strong {
+            display: block;
+            color: #ffffff;
+            margin-bottom: 0.3rem;
+            font-size: 1.05rem;
+        }
+
+        .list-items li p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .box-do .list-items li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 4px;
+            width: 18px;
+            height: 18px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--accent-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .box-do .list-items li::after {
+            content: "✓";
+            position: absolute;
+            left: 4px;
+            top: 2px;
+            color: var(--accent-green);
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .box-dont .list-items li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 4px;
+            width: 18px;
+            height: 18px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--accent-red);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .box-dont .list-items li::after {
+            content: "✕";
+            position: absolute;
+            left: 4.5px;
+            top: 2px;
+            color: var(--accent-red);
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 8rem;
+            padding: 3rem 0;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        footer p {
+            margin-bottom: 0.75rem;
+        }
+
+        .highlight-text {
+            color: var(--primary-light);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Hero Header -->
+        <header>
+            <div class="badge">
+                <span class="badge-dot"></span>
+                CLAUDE × ANTIGRAVITY CO-PILOT
+            </div>
+            <h1>AI 能為教師做些什麼？</h1>
+            <p class="subtitle">您的智慧教學與研發助理。跳脫傳統單純的「線上問答」，現在 AI 可以實地讀寫檔案、生成軟體與網頁，為您打點繁雜的教學日常。</p>
+        </header>
+
+        <!-- Who am I & Antigravity -->
+        <section class="intro-card">
+            <div class="intro-grid">
+                <div class="intro-text">
+                    <h2>
+                        <span class="icon-wrapper">🤖</span>
+                        我是誰？結合 Antigravity 能做什麼？
+                    </h2>
+                    <p>
+                        我是您的 AI 協同開發助理。我的大腦是由先進的語言模型（<strong>Claude & Gemini</strong>）驅動，擅長邏輯推理、教材企劃、文章撰寫與程式碼編寫。
+                    </p>
+                    <p>
+                        而當我與 <strong>Antigravity</strong>（一個強大且安全的 IDE 實作代理人）結合後，我就擁有了<strong>「動手實作」</strong>的身體。我不僅能在對話框給您建議，還能：
+                    </p>
+                    <p style="padding-left: 1rem; border-left: 2px solid var(--primary);">
+                        • <strong>直接在您的電腦</strong>建立並管理專案資料夾、新增和修改 HTML/JS/CSS 檔案。<br>
+                        • 自動配置本地開發伺服器，並<strong>主動呼叫本地瀏覽器</strong>為您呈現做好的網頁。<br>
+                        • 依據您的需求，快速設計出班級網頁、測驗小工具或課堂電子教具。
+                    </p>
+                    <p>
+                        對於老師而言，這代表我們不只是一個聊天工具，而是一個<strong>能為您省下行政時間、將創意直接轉化為互動教材的實幹派數位特助</strong>。
+                    </p>
+                </div>
+                <div class="intro-visual">
+                    <div class="avatar-ring-outer"></div>
+                    <div class="avatar-ring"></div>
+                    <div class="avatar-circle">
+                        <span class="title-main">AG</span>
+                        <span class="title-sub">CLAUDE AI</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Capabilities Section -->
+        <section>
+            <div class="section-title">
+                <h2>四大教學現場的實務應用</h2>
+                <p>AI 不僅能回答問題，更能深度融入您的備課、教學與班務流程</p>
+            </div>
+
+            <div class="grid-capabilities">
+                <!-- Cap 1: Exams -->
+                <div class="cap-card">
+                    <div class="cap-main">
+                        <div class="cap-header">
+                            <div class="cap-icon-box">📝</div>
+                            <h3 class="cap-title">出考卷與隨堂測驗</h3>
+                        </div>
+                        <p class="cap-desc">輸入指定課文或知識點，AI 可以快速產出單選、填空、簡答等多種題型。並附帶評分量表與詳細題目解析，還能將題目直接排版成考卷格式，省去手動排版排到頭痛的精力。</p>
+                    </div>
+                    <div class="cap-example">
+                        <span class="example-tag">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                            日常教學實例：設計單元測驗
+                        </span>
+                        <span class="example-text">「請幫我出一份國小五年級『分數的加減』單元測驗，包含 5 題選擇題、3 題應用題，並提供詳細的計算步驟與答案，讓我能直接列印給學生寫。」</span>
+                    </div>
+                </div>
+
+                <!-- Cap 2: Classroom Management -->
+                <div class="cap-card">
+                    <div class="cap-main">
+                        <div class="cap-header">
+                            <div class="cap-icon-box">📈</div>
+                            <h3 class="cap-title">班級經營與數據分析</h3>
+                        </div>
+                        <p class="cap-desc">輔助規劃班級幹部職掌、座位排法、聯絡簿勵志小語、甚至是親師會宣導內容。也能在段考後幫您匯入成績，產出班級平均、標準差與及格率，並自動針對不同成績區間的學生生成客製化學習建議。</p>
+                    </div>
+                    <div class="cap-example">
+                        <span class="example-tag">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                            日常教學實例：班級競賽點數制
+                        </span>
+                        <span class="example-text">「我這學期想在班上實施『組際合作學習競賽』，請幫我草擬一份點數加扣分規則，以及如何利用簡單的 Excel 欄位公式來追蹤各組累計表現。」</span>
+                    </div>
+                </div>
+
+                <!-- Cap 3: Parent Communication -->
+                <div class="cap-card">
+                    <div class="cap-main">
+                        <div class="cap-header">
+                            <div class="cap-icon-box">✉️</div>
+                            <h3 class="cap-title">親師聯絡與文字潤飾</h3>
+                        </div>
+                        <p class="cap-desc">撰寫親師聯絡簿通知、活動家長同意書。當面對學生偶發的行為問題時，AI 能幫您將原本生硬、直白的文字，潤飾成態度和藹、不帶指責卻能準確傳達訊息的溝通草稿，建立順暢的雙向溝通。</p>
+                    </div>
+                    <div class="cap-example">
+                        <span class="example-tag">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                            日常教學實例：敏感事件委婉通知
+                        </span>
+                        <span class="example-text">「班上有個孩子最近常上課瞌睡且作業遲交，我想發 Line 提醒家長，請幫我草擬一份委婉友善、著重於『關心孩子身心狀況』而非『責備』的草稿。」</span>
+                    </div>
+                </div>
+
+                <!-- Cap 4: Material Development -->
+                <div class="cap-card">
+                    <div class="cap-main">
+                        <div class="cap-header">
+                            <div class="cap-icon-box">🎨</div>
+                            <h3 class="cap-title">互動教材與網頁製作</h3>
+                        </div>
+                        <p class="cap-desc">配合 Antigravity 的檔案控制能力，可以直接在本地端為您生成實用的電子教材或課堂工具。例如：英文拼字字卡、分組計時器、課堂隨機抽籤器，甚至是互動網頁故事，讓您在電子白板上呈現時令學生驚艷。</p>
+                    </div>
+                    <div class="cap-example">
+                        <span class="example-tag">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                            日常教學實例：製作單字翻牌器
+                        </span>
+                        <span class="example-text">「我想在課堂進行英文複習，請幫我用 HTML/JS 寫一個精美的『單字抽籤卡片翻牌器』，包含隨機選詞、點擊翻轉顯示解釋與發音，並使用深色溫暖色調。」</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Prompt Simulator Section -->
+        <section>
+            <div class="section-title">
+                <h2>💡 互動體驗：教師指令模擬器</h2>
+                <p>點擊下方不同場景，體驗「好提問」與「壞提問」對 AI 生成結果的巨大影響</p>
+            </div>
+
+            <div class="simulator-card">
+                <div class="sim-tabs">
+                    <button class="sim-tab-btn active" onclick="switchSimulator('exam')">📝 出單元考卷</button>
+                    <button class="sim-tab-btn" onclick="switchSimulator('class')">📈 班級點數制</button>
+                    <button class="sim-tab-btn" onclick="switchSimulator('parent')">✉️ 親師生溝通</button>
+                    <button class="sim-tab-btn" onclick="switchSimulator('game')">🎨 電子抽籤器</button>
+                </div>
+
+                <div class="sim-content-wrapper">
+                    <!-- Left: Prompt Comparison -->
+                    <div class="sim-prompt-column">
+                        <div class="prompt-box dont">
+                            <div class="prompt-box-header">
+                                <span>❌ 較差的問法 (Don't)</span>
+                            </div>
+                            <div class="prompt-text" id="prompt-dont-text">
+                                「幫我出一份分數的考卷。」
+                            </div>
+                            <div class="prompt-explanation" id="prompt-dont-exp">
+                                缺點：沒有說明年級、題量、題型與難易度，AI 只能隨機猜測，生成結果往往不合用。
+                            </div>
+                        </div>
+
+                        <div class="prompt-box do">
+                            <div class="prompt-box-header">
+                                <span>👉 推薦的問法 (Do)</span>
+                            </div>
+                            <div class="prompt-text" id="prompt-do-text">
+                                「請幫我出一份國小五年級『同分母分數加減法』的隨堂測驗，包含 3 題選擇題與 2 題應用題，需附上詳細計算過程與解析，並用表格整理答案。」
+                            </div>
+                            <div class="prompt-explanation" id="prompt-do-exp">
+                                優點：指明對象（小五）、具體概念（同分母分數加減）、題量題型（3選2應），以及格式要求（解析、答案表），產出能直接派上用場。
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Live AI Response Simulation -->
+                    <div class="sim-output-column">
+                        <div class="output-header">
+                            <div class="output-title">
+                                <span style="font-size: 1rem;">🤖</span> AI 回應預覽 (使用推薦問法)
+                            </div>
+                            <div class="output-dots">
+                                <span class="output-dot"></span>
+                                <span class="output-dot"></span>
+                                <span class="output-dot"></span>
+                            </div>
+                        </div>
+                        <div class="output-content" id="sim-output-text">
+【五年級數學隨堂測驗：同分母分數加減法】
+
+一、 選擇題 (每題20分，共60分)
+1. 3/8 + 2/8 = ( )
+   (A) 5/16 (B) 5/8 (C) 1/8 (D) 6/8
+   [解析] 同分母分數相加，分母不變，分子相加。3/8 + 2/8 = (3+2)/8 = 5/8。 答案：(B)
+
+2. 7/10 - 3/10 = ( )
+   (A) 4/10 (B) 4/20 (C) 2/5 (D) 以上皆非
+   [解析] 7/10 - 3/10 = 4/10。約分後為 2/5。答案：(C)
+
+3. 媽媽烤了一個披薩，小明吃了 2/6 個，姐姐吃了 3/6 個，兩人一共吃了幾個披薩？
+   (A) 5/12個 (B) 5/6個 (C) 1個 (D) 1/6個
+   [解析] 2/6 + 3/6 = 5/6。答案：(B)
+
+二、 應用題 (每題20分，共40分)
+1. 一條繩子長 11/12 公尺，剪掉 5/12 公尺後，還剩下幾公尺？
+   [計算過程] 11/12 - 5/12 = 6/12。約分後為 1/2。
+   答：剩下 1/2 公尺 (或 6/12 公尺)。
+
+2. 水壺裡原本有 1/5 公升的水，爸爸又倒進去 3/5 公升，現在水壺裡有幾公升的水？
+   [計算過程] 1/5 + 3/5 = 4/5。
+   答：現在有 4/5 公升的水。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recommended Extensions -->
+        <section>
+            <div class="section-title">
+                <h2>推薦教師必備的 Antigravity 輔助插件</h2>
+                <p>在 VS Code / Antigravity 編輯器中安裝這些擴充功能，可以讓您的教學研發工作流更順暢</p>
+            </div>
+
+            <div class="extensions-container">
+                <!-- Ext 1 -->
+                <div class="ext-card">
+                    <div class="ext-icon-box">⚡</div>
+                    <h4 class="ext-name">Live Server</h4>
+                    <p class="ext-desc">
+                        當 AI 幫您編寫好課堂小遊戲、翻牌抽籤器或班級網頁後，此插件能讓您在瀏覽器一鍵開啟該檔案。當程式碼更新時，網頁會<strong>即時自動刷新</strong>，非常適合在電子白板展示或快速預覽微調。
+                    </p>
+                    <span class="ext-badge">即時網頁預覽</span>
+                </div>
+
+                <!-- Ext 2 -->
+                <div class="ext-card">
+                    <div class="ext-icon-box">📝</div>
+                    <h4 class="ext-name">Markdown All in One</h4>
+                    <p class="ext-desc">
+                        AI 生成的教案、親師通知信、學習單大多採用 Markdown 語法（有 `#` 標題或 `**粗體**`）。本插件可以讓您在編輯器右側一鍵開啟<strong>漂亮的渲染排版畫面</strong>，方便一鍵複製到 Word 或列印。
+                    </p>
+                    <span class="ext-badge">教案考卷排版</span>
+                </div>
+
+                <!-- Ext 3 -->
+                <div class="ext-card">
+                    <div class="ext-icon-box">🤖</div>
+                    <h4 class="ext-name">Claude / Gemini Sidebar</h4>
+                    <p class="ext-desc">
+                        將 AI 對話面板直接固定在 VS Code 的側邊欄。老師不需要在網頁瀏覽器與編輯器之間來回切換（Alt + Tab）。您可以<strong>邊看左側的學習單檔案，邊在右側叫 AI 「修改第二大題的語氣」</strong>。
+                    </p>
+                    <span class="ext-badge">無縫協同開發</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- How to Talk to AI (Do's & Don'ts) -->
+        <section>
+            <div class="section-title">
+                <h2>親師對話指南：如何精準提問？</h2>
+                <p>清晰且有條理的指令，能讓 AI 提供最符合您教學現場的解答</p>
+            </div>
+
+            <div class="interaction-grid">
+                <!-- DO -->
+                <div class="box box-do">
+                    <div class="box-title">
+                        <span>💡</span> 建議這樣說 (DO)
+                    </div>
+                    <ul class="list-items">
+                        <li>
+                            <strong>提供具體的背景與目標對象</strong>
+                            <p>例：「我需要一份國小三年級的英語教案...」而非「寫一份英語教案」。明確告知年級或年齡層，AI 才能為您篩選適合的難易度與教學法。</p>
+                        </li>
+                        <li>
+                            <strong>明確限制題數、格式或長度</strong>
+                            <p>例：「請給我 5 題單選題，並用表格呈現。」這樣 AI 產出的格式就能讓您直接複製，省去大量的重新對齊排版時間。</p>
+                        </li>
+                        <li>
+                            <strong>給予範例引導 AI 的寫作風格</strong>
+                            <p>例：「請模仿這個語氣來寫一封信：『親愛的家長您好，本週我們...』」提供範例可讓 AI 完美複製您慣用的親切親師溝通口吻。</p>
+                        </li>
+                        <li>
+                            <strong>分步驟下達複雜指令</strong>
+                            <p>例：可以先說「請幫我列出這一堂自然課的 3 個主要教學重點」，確認重點滿意後，再說「請針對第 1 個重點設計 10 分鐘的課堂小遊戲」。</p>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- DON'T -->
+                <div class="box box-dont">
+                    <div class="box-title">
+                        <span>⚠️</span> 避免這樣說 (DON'T)
+                    </div>
+                    <ul class="list-items">
+                        <li>
+                            <strong>指令過於空泛或模稜兩可</strong>
+                            <p>例：「做個教材。」AI 無從得知您的學科、章節主題、是簡報大綱、課文解釋還是電子互動程式，只能瞎猜。</p>
+                        </li>
+                        <li>
+                            <strong>一次塞入太多互不相干的任務</strong>
+                            <p>例：「幫我出英文考卷，然後寫這週的聯絡簿小語，再分析這個成績單。」這容易導致 AI 產生遺漏、或回答內容不夠深入精緻。</p>
+                        </li>
+                        <li>
+                            <strong>直接把敏感的學生個資輸入 AI</strong>
+                            <p>例：請避免在對話中輸入學生的真實全名、身分證字號或詳細家庭隱私。請使用「學生 A」、「小明」等代稱，保護學生隱私與資訊安全。</p>
+                        </li>
+                        <li>
+                            <strong>完全不檢查就直接複製使用產出</strong>
+                            <p>例：AI 有時會產生「幻覺」或計算錯誤（如將歷史年份記錯、或數理計算邏輯失誤）。在列印考卷或發送通知給家長前，務必親自校對一次。</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>與教師同行，將科技化為溫暖的陪伴與啟發。</p>
+            <p>由 <span class="highlight-text">Antigravity × Claude 3.5</span> 協同建置 • 適用於各科教師備課</p>
+        </footer>
+    </div>
+
+    <!-- Simulator Interactive Logic -->
+    <script>
+        const simulatorData = {
+            exam: {
+                dontText: "「幫我出一份分數的考卷。」",
+                dontExp: "缺點：沒有說明年級、題量、題型與難易度，AI 只能隨機猜測，生成結果往往不合用。",
+                doText: "「請幫我出一份國小五年級『同分母分數加減法』的隨堂測驗，包含 3 題選擇題與 2 題應用題，需附上詳細計算過程與解析，並用表格整理答案。」",
+                doExp: "優點：指明對象（小五）、具體概念（同分母分數加減）、題量題型（3選2應），以及格式要求（解析、答案表），產出能直接派上用場。",
+                outputText: `【五年級數學隨堂測驗：同分母分數加減法】
+
+一、 選擇題 (每題20分，共60分)
+1. 3/8 + 2/8 = ( )
+   (A) 5/16 (B) 5/8 (C) 1/8 (D) 6/8
+   [解析] 同分母分數相加，分母不變，分子相加。3/8 + 2/8 = (3+2)/8 = 5/8。 答案：(B)
+
+2. 7/10 - 3/10 = ( )
+   (A) 4/10 (B) 4/20 (C) 2/5 (D) 以上皆非
+   [解析] 7/10 - 3/10 = 4/10。約分後為 2/5。答案：(C)
+
+3. 媽媽烤了一個披薩，小明吃了 2/6 個，姐姐吃了 3/6 個，兩人一共吃了幾個披薩？
+   (A) 5/12個 (B) 5/6個 (C) 1個 (D) 1/6個
+   [解析] 2/6 + 3/6 = 5/6。答案：(B)
+
+二、 應用題 (每題20分，共40分)
+1. 一條繩子長 11/12 公尺，剪掉 5/12 公尺後，還剩下幾公尺？
+   [計算過程] 11/12 - 5/12 = 6/12。約分後為 1/2。
+   答：剩下 1/2 公尺 (或 6/12 公尺)。
+
+2. 水壺裡原本有 1/5 公升的水，爸爸又倒進去 3/5 公升，現在水壺裡有幾公升的水？
+   [計算過程] 1/5 + 3/5 = 4/5。
+   答：現在有 4/5 公升的水。`
+            },
+            class: {
+                dontText: "「設計一個班級加分制度。」",
+                dontExp: "缺點：範圍太大。AI 不知道是國小、國中還是高中，也不知道要以個人、還是以小組為單位，給出的計畫通常太過籠統。",
+                doText: "「我今年帶國小四年級，班上有 25 人，我想設計一個以『組際合作與競賽』為核心的加分點數制度，用來改善課堂秩序與作業繳交。請幫我規劃加扣分細則，並附上一個適合抄寫在黑板邊角的小黑板簡化版規則。」",
+                doExp: "優點：明確指定年級（小四）、學生數（25人）、核心目標（改善秩序與交作業）以及特定呈現需求（黑板簡化版），方案立即可行。",
+                outputText: `【國小四年級：組際合作「星際探險隊」點數制度】
+
+一、 分組與設定
+- 全班分為 5 組，每組 5 人。各組為自己的探險隊取名（例：閃電隊、恆星隊）。
+
+二、 加扣分細則
+1. 課堂秩序 (小組綁定)
+   - 【+1星】全組專心聆聽指令、討論時小聲且有效率。
+   - 【+2星】課堂提問回答出彩、或小組全體完成隨堂任務。
+   - 【-1星】組內有人嬉鬧、不專心，經口頭提醒仍未改善。
+2. 作業繳交 (個人累加至小組)
+   - 【+1星/人】準時交齊且書寫認真（拿 A 級）。
+   - 【-1星/人】無故遲交或未帶。若全組均準時繳交，該組加贈【+2星】。
+
+三、 黑板邊角「簡化版」對照表（方便日常登記）
+┌─────────────────────────────┐
+│ ★ 星際探險記 ★                         │
+│ 🚀 加星：課堂專注(+1) 提問優異(+2) 齊交作業(+2) │
+│ 👾 扣星：組內干擾(-1) 作業未交(-1/人)          │
+│ 🏆 閃電隊:⭐⭐⭐⭐⭐     🏆 太陽隊:⭐⭐⭐      │
+│ 🏆 飛鷹隊:⭐⭐⭐⭐       🏆 恆星隊:⭐⭐⭐⭐⭐   │
+└─────────────────────────────┘`
+            },
+            parent: {
+                dontText: "「幫我跟家長寫信說他小孩上課睡覺。」",
+                dontExp: "缺點：過於直白且缺乏前因後果，若直接發送可能會引起家長防衛心或誤會，不利於親師合作。",
+                doText: "「班上有一位小五生小明最近一週上課常打瞌睡，作業也常缺漏。我想用 Line 私訊媽媽。請幫我草擬一份 150 字內的訊息，用詞要委婉，表達出我對孩子身心健康的關心（例如是否太晚睡），並詢問媽媽在家中的觀察，最後邀請共同協助孩子調整作息。」",
+                doExp: "優點：提供了具體年級（小五）、學生問題（打瞌睡、漏作業）、媒介管道（Line私訊，代表字數要精簡）、核心基調（關心身心、共同合作），確保發出後家長能感受到老師的善意與專業。",
+                outputText: `【親師聯絡 Line 範本】
+
+小明媽媽您好，我是導師。這週上課時發現小明常顯得有些疲倦、容易打瞌睡，作業也有點缺漏。
+
+我想先關心一下小明最近在家的作息是否還好？是不是晚上比較晚睡呢？小明平時在學校很活潑，我很關心他的體力與學習狀況。
+
+媽媽在家裡也有觀察到類似的疲倦情況嗎？希望我們可以一起留意孩子的作息，讓他上課更有精神。若有需要協助的地方，隨時與我聯絡喔！謝謝媽媽。`
+            },
+            game: {
+                dontText: "「做一個網頁版抽籤器。」",
+                dontExp: "缺點：沒有要求視覺風格與互動細節，產出的代碼通常非常簡陋，只有一格文字與一個按鈕，在班級電子白板上呈現時缺乏趣味性與吸引力。",
+                doText: "「請為國小課堂用 HTML/CSS/JS 製作一個『幸運轉盤抽籤器』。風格為深色背景配溫暖的橙黃色漸層，畫面中間有一個圓形轉盤，點擊『開始抽籤』按鈕後轉盤會旋轉並帶有動態減速效果。轉盤名單預設為：第一組、第二組、第三組、第四組、第五組。請將所有程式碼寫在單一 index.html 檔案中。」",
+                doExp: "優點：指定了特定型態（幸運轉盤而非單純隨機字）、視覺風格（橙黃漸層、深底）、動畫效果（旋轉減速）、預設名單以及檔案限制（單一檔案），讓 AI 能一次生成可直接執行且視覺華麗的課堂教具。",
+                outputText: `<!-- 幸運轉盤抽籤器代碼架構範例 -->
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <style>
+        body { background: #0c0f17; color: #fff; text-align: center; }
+        .wheel-container { position: relative; width: 300px; height: 300px; margin: auto; }
+        .wheel { 
+            width: 100%; height: 100%; 
+            border-radius: 50%; 
+            border: 5px solid #ff9f43;
+            background: conic-gradient(#ff6b00 0deg 72deg, #ffc048 72deg 144deg, ...);
+            transition: transform 4s cubic-bezier(0.1, 0.8, 0.1, 1);
+        }
+        .pointer { /* 轉盤指針樣式 */ }
+        .btn { background: linear-gradient(135deg, #ff6b00, #ffc048); border-radius: 12px; }
+    </style>
+</head>
+<body>
+    <h2>🎯 課堂幸運大轉盤</h2>
+    <div class="wheel-container">
+        <div class="wheel" id="wheel"></div>
+        <div class="pointer">▼</div>
+    </div>
+    <button class="btn" onclick="spinWheel()">🚀 開始轉動</button>
+    <script>
+        function spinWheel() {
+            const extraDegrees = Math.floor(Math.random() * 360) + 1440; // 旋轉至少4圈
+            document.getElementById('wheel').style.transform = 'rotate(' + extraDegrees + 'deg)';
+        }
+    </script>
+</body>
+</html>`
+            }
+        };
+
+        function switchSimulator(key) {
+            // Update tabs active state
+            const buttons = document.querySelectorAll('.sim-tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // Find which button was clicked
+            let btnIndex = 0;
+            if (key === 'class') btnIndex = 1;
+            else if (key === 'parent') btnIndex = 2;
+            else if (key === 'game') btnIndex = 3;
+            buttons[btnIndex].classList.add('active');
+
+            // Fade out, update content, fade in
+            const outputElement = document.getElementById('sim-output-text');
+            const dontTextElement = document.getElementById('prompt-dont-text');
+            const dontExpElement = document.getElementById('prompt-dont-exp');
+            const doTextElement = document.getElementById('prompt-do-text');
+            const doExpElement = document.getElementById('prompt-do-exp');
+
+            outputElement.style.opacity = 0;
+            
+            setTimeout(() => {
+                const data = simulatorData[key];
+                dontTextElement.textContent = data.dontText;
+                dontExpElement.textContent = data.dontExp;
+                doTextElement.textContent = data.doText;
+                doExpElement.textContent = data.doExp;
+                outputElement.textContent = data.outputText;
+                
+                outputElement.style.opacity = 1;
+            }, 150);
+        }
+    </script>
+</body>
+</html>

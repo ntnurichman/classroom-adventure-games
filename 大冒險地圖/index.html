@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>大冒險地圖</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111a;
+      --panel: rgba(8, 17, 28, 0.78);
+      --text: #fff8d8;
+      --muted: #c9d3df;
+      --gold: #ffd46a;
+      --green: #42df7d;
+      --red: #ff5d66;
+      --blue: #58e4ff;
+      --line: rgba(255, 212, 106, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(88, 228, 255, 0.16), transparent 34rem),
+        linear-gradient(180deg, #0b1c27, var(--bg));
+      color: var(--text);
+      font-family: "Segoe UI", "Microsoft JhengHei", Arial, sans-serif;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 900;
+    }
+
+    .cover-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      background: #02070b;
+      opacity: 1;
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+
+    .cover-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cover-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .app {
+      min-height: 100vh;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      z-index: 3;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--gold);
+      font-size: clamp(1.7rem, 5vw, 3rem);
+      letter-spacing: 0;
+      text-shadow: 0 0 18px rgba(255, 212, 106, 0.34);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .info-panel {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+
+    .cert-count {
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .clear-btn,
+    .modal-btn,
+    .again-btn {
+      min-height: 40px;
+      padding: 9px 13px;
+      background: linear-gradient(180deg, #ff747c, #9d2932);
+      box-shadow: 0 6px 0 #5f141b;
+    }
+
+    .modal-btn {
+      background: linear-gradient(180deg, #506395, #2a375f);
+      box-shadow: 0 6px 0 #172039;
+    }
+
+    .again-btn {
+      min-width: 180px;
+      background: linear-gradient(180deg, #ffd46a, #b97820);
+      color: #241407;
+      box-shadow: 0 6px 0 #724611;
+    }
+
+    .map-shell {
+      display: grid;
+      place-items: center;
+      min-height: 0;
+    }
+
+    .map-stage {
+      position: relative;
+      width: min(100%, calc((100vh - 132px) * 1.777));
+      max-width: 1672px;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 26px 80px rgba(0, 0, 0, 0.45);
+      line-height: 0;
+    }
+
+    .map-stage img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .hotspot {
+      position: absolute;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0);
+      cursor: pointer;
+      transition: background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .hotspot:hover,
+    .hotspot:focus-visible {
+      outline: none;
+      background: rgba(255, 235, 148, 0.08);
+      box-shadow: 0 0 28px rgba(255, 220, 105, 0.48), inset 0 0 22px rgba(255, 220, 105, 0.22);
+    }
+
+    .stamp {
+      position: absolute;
+      display: none;
+      width: 5.2%;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 3px solid rgba(66, 223, 125, 0.92);
+      border-radius: 999px;
+      background: rgba(6, 42, 25, 0.8);
+      color: #caffda;
+      font-size: clamp(1rem, 3vw, 2.25rem);
+      font-weight: 1000;
+      line-height: 1;
+      box-shadow: 0 0 22px rgba(66, 223, 125, 0.55);
+      transform: rotate(-10deg);
+      pointer-events: none;
+    }
+
+    .stamp.show {
+      display: grid;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(4, 7, 12, 0.78);
+      backdrop-filter: blur(7px);
+    }
+
+    .modal.show {
+      display: grid;
+    }
+
+    .door-box {
+      width: min(94vw, 760px);
+      max-height: 92vh;
+      overflow: auto;
+      padding: 22px;
+      border: 2px solid rgba(255, 212, 106, 0.75);
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 212, 106, 0.18), transparent 18rem),
+        #141d2b;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+    }
+
+    .door-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .door-head h2 {
+      margin: 0;
+      color: var(--gold);
+      font-size: clamp(1.5rem, 5vw, 2.4rem);
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .slot {
+      min-height: 138px;
+      padding: 12px;
+      border: 2px dashed rgba(201, 211, 223, 0.58);
+      border-radius: 18px;
+      background: rgba(3, 8, 16, 0.55);
+      text-align: center;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .slot.is-over {
+      border-color: var(--gold);
+      box-shadow: inset 0 0 24px rgba(255, 212, 106, 0.12);
+    }
+
+    .slot.correct {
+      border-style: solid;
+      border-color: var(--green);
+      background: rgba(27, 88, 59, 0.45);
+    }
+
+    .slot-label {
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-weight: 900;
+      line-height: 1.4;
+    }
+
+    .bag {
+      min-height: 128px;
+      padding: 14px;
+      border: 2px solid rgba(201, 211, 223, 0.28);
+      border-radius: 18px;
+      background: rgba(3, 8, 16, 0.55);
+    }
+
+    .bag-title {
+      margin-bottom: 12px;
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 54px;
+      padding: 10px 14px;
+      border: 2px solid rgba(255, 212, 106, 0.65);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #443315, #251b0d);
+      color: #fff4c9;
+      cursor: grab;
+      font-weight: 900;
+      line-height: 1.2;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .badge.dragging {
+      position: fixed;
+      z-index: 40;
+      width: var(--drag-width);
+      height: var(--drag-height);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge.placed {
+      cursor: default;
+      border-color: var(--green);
+      background: linear-gradient(180deg, #2f9c63, #17613b);
+      color: #effff3;
+    }
+
+    .badge.wrong {
+      animation: wrongFlash 0.28s ease;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-weight: 800;
+      line-height: 1.6;
+    }
+
+    .victory {
+      display: none;
+      text-align: center;
+      padding: 18px 4px 4px;
+    }
+
+    .victory.show {
+      display: block;
+    }
+
+    .victory h2 {
+      margin: 0 0 12px;
+      color: var(--gold);
+      font-size: clamp(2rem, 7vw, 4rem);
+    }
+
+    .victory p {
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    @keyframes wrongFlash {
+      0%, 100% { transform: translateX(0); box-shadow: none; }
+      35% { transform: translateX(-8px); box-shadow: 0 0 22px rgba(255, 93, 102, 0.75); }
+      70% { transform: translateX(7px); box-shadow: 0 0 22px rgba(255, 93, 102, 0.75); }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        padding: 10px;
+      }
+
+      .topbar {
+        flex-direction: column;
+      }
+
+      .info-panel {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .map-stage {
+        width: min(100%, calc((100vh - 178px) * 1.777));
+        border-radius: 12px;
+      }
+
+      .slots {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cover-screen" id="coverScreen">
+    <img src="../cover.png" alt="遊戲開場封面">
+  </div>
+
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>大冒險地圖</h1>
+        <p class="subtitle">完成 3 個關卡，拿到 3 個憑證解開大門</p>
+      </div>
+      <div class="info-panel">
+        <div class="cert-count">持有 <span id="certCount">0</span> / 3</div>
+        <button class="clear-btn" id="clearButton" type="button">🔄 清除進度</button>
+      </div>
+    </header>
+
+    <section class="map-shell" aria-label="大冒險地圖">
+      <div class="map-stage">
+        <img src="../map-bg.png" alt="大冒險地圖">
+        <button class="hotspot" data-stage-id="dynasty" aria-label="前往朝代配對" style="left: 10.2%; top: 30.2%; width: 15.6%; height: 9.2%;"></button>
+        <button class="hotspot" data-stage-id="idiom" aria-label="前往成語填字" style="left: 76.7%; top: 33.3%; width: 13.2%; height: 8.9%;"></button>
+        <button class="hotspot" data-stage-id="warrior" aria-label="前往打怪 RPG" style="left: 9.0%; top: 82.2%; width: 15.8%; height: 8.9%;"></button>
+        <button class="hotspot" data-stage-id="gate" aria-label="開啟通關大門" style="left: 40.8%; top: 62.4%; width: 18.2%; height: 10.2%;"></button>
+
+        <div class="stamp" data-stamp-id="dynasty" style="left: 23.0%; top: 29.0%;">✓</div>
+        <div class="stamp" data-stamp-id="idiom" style="left: 88.0%; top: 32.0%;">✓</div>
+        <div class="stamp" data-stamp-id="warrior" style="left: 22.2%; top: 81.0%;">✓</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="doorModal" role="dialog" aria-modal="true" aria-labelledby="doorTitle">
+    <div class="door-box">
+      <div class="door-game" id="doorGame">
+        <div class="door-head">
+          <h2 id="doorTitle">通關大門</h2>
+          <button class="modal-btn" id="closeDoorButton" type="button">關閉</button>
+        </div>
+        <div class="slots" id="slots"></div>
+        <section class="bag">
+          <div class="bag-title">背包欄</div>
+          <div class="badge-row" id="badgeRow"></div>
+        </section>
+      </div>
+
+      <div class="victory" id="victory">
+        <h2>🏆 冒險完成！</h2>
+        <p>總冒險時長：<span id="durationText">00 分 00 秒</span></p>
+        <button class="again-btn" id="againButton" type="button">再次冒險</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STAGES = [
+      { id: "dynasty", key: "cert_dynasty", icon: "🎴", badge: "朝代之印", url: "../示範1_朝代配對/index.html", slot: "朝代" },
+      { id: "idiom", key: "cert_idiom", icon: "📝", badge: "成語之印", url: "../示範2_成語填字/index.html", slot: "成語" },
+      { id: "warrior", key: "cert_warrior", icon: "⚔️", badge: "勇者之印", url: "../示範3_打怪RPG/index.html", slot: "勇者" }
+    ];
+
+    const START_KEY = "adventure_start";
+    const COVER_KEY = "adventure_cover_seen";
+
+    const coverScreen = document.getElementById("coverScreen");
+    const certCount = document.getElementById("certCount");
+    const clearButton = document.getElementById("clearButton");
+    const doorModal = document.getElementById("doorModal");
+    const closeDoorButton = document.getElementById("closeDoorButton");
+    const slots = document.getElementById("slots");
+    const badgeRow = document.getElementById("badgeRow");
+    const doorGame = document.getElementById("doorGame");
+    const victory = document.getElementById("victory");
+    const durationText = document.getElementById("durationText");
+    const againButton = document.getElementById("againButton");
+
+    let placed = new Set();
+    let activeBadge = null;
+
+    function ensureStartTime() {
+      if (!localStorage.getItem(START_KEY)) {
+        localStorage.setItem(START_KEY, String(Date.now()));
+      }
+    }
+
+    function setupCover() {
+      if (sessionStorage.getItem(COVER_KEY) === "true") {
+        coverScreen.classList.add("hide");
+        return;
+      }
+
+      coverScreen.addEventListener("click", () => {
+        sessionStorage.setItem(COVER_KEY, "true");
+        coverScreen.classList.add("hide");
+      }, { once: true });
+    }
+
+    function hasCert(stage) {
+      return localStorage.getItem(stage.key) === "true";
+    }
+
+    function renderMap() {
+      ensureStartTime();
+      const owned = STAGES.filter(hasCert).length;
+      certCount.textContent = owned;
+
+      STAGES.forEach(stage => {
+        const stamp = document.querySelector(`[data-stamp-id="${stage.id}"]`);
+        if (stamp) {
+          stamp.classList.toggle("show", hasCert(stage));
+        }
+      });
+    }
+
+    function openDoor() {
+      placed = new Set();
+      doorGame.style.display = "block";
+      victory.classList.remove("show");
+      renderDoor();
+      doorModal.classList.add("show");
+    }
+
+    function renderDoor() {
+      slots.innerHTML = "";
+      badgeRow.innerHTML = "";
+
+      STAGES.forEach(stage => {
+        const slot = document.createElement("div");
+        slot.className = "slot";
+        slot.dataset.stageId = stage.id;
+        slot.innerHTML = `<div class="slot-label">${stage.slot}</div>`;
+        wireDropSlot(slot);
+        slots.appendChild(slot);
+      });
+
+      const owned = STAGES.filter(hasCert);
+      if (owned.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "目前還沒有憑證，先去完成關卡吧。";
+        badgeRow.appendChild(empty);
+      } else {
+        owned.forEach(stage => {
+          badgeRow.appendChild(createBadge(stage));
+        });
+      }
+    }
+
+    function createBadge(stage) {
+      const badge = document.createElement("div");
+      badge.className = "badge";
+      badge.draggable = true;
+      badge.dataset.stageId = stage.id;
+      badge.innerHTML = `<span>${stage.icon}</span><span>${stage.badge}</span>`;
+
+      badge.addEventListener("dragstart", event => {
+        if (badge.classList.contains("placed")) {
+          event.preventDefault();
+          return;
+        }
+        activeBadge = badge;
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", stage.id);
+      });
+      badge.addEventListener("dragend", () => {
+        activeBadge = null;
+      });
+      badge.addEventListener("pointerdown", startPointerDrag);
+
+      return badge;
+    }
+
+    function wireDropSlot(slot) {
+      slot.addEventListener("dragover", event => {
+        event.preventDefault();
+        slot.classList.add("is-over");
+      });
+      slot.addEventListener("dragleave", () => slot.classList.remove("is-over"));
+      slot.addEventListener("drop", event => {
+        event.preventDefault();
+        slot.classList.remove("is-over");
+        const stageId = event.dataTransfer.getData("text/plain");
+        const badge = document.querySelector(`.badge[data-stage-id="${stageId}"]`);
+        tryPlaceBadge(badge, slot);
+      });
+    }
+
+    function startPointerDrag(event) {
+      const badge = event.currentTarget;
+      if (badge.classList.contains("placed")) {
+        return;
+      }
+
+      event.preventDefault();
+      const rect = badge.getBoundingClientRect();
+      activeBadge = badge;
+      badge.style.setProperty("--drag-width", `${rect.width}px`);
+      badge.style.setProperty("--drag-height", `${rect.height}px`);
+      badge.classList.add("dragging");
+      moveBadge(event.clientX, event.clientY);
+      badge.setPointerCapture(event.pointerId);
+      badge.addEventListener("pointermove", onPointerMove);
+      badge.addEventListener("pointerup", endPointerDrag);
+      badge.addEventListener("pointercancel", cancelPointerDrag);
+    }
+
+    function onPointerMove(event) {
+      if (!activeBadge) {
+        return;
+      }
+      moveBadge(event.clientX, event.clientY);
+      clearSlotHover();
+      const slot = findSlotAt(event.clientX, event.clientY);
+      if (slot) {
+        slot.classList.add("is-over");
+      }
+    }
+
+    function endPointerDrag(event) {
+      if (!activeBadge) {
+        return;
+      }
+      const slot = findSlotAt(event.clientX, event.clientY);
+      clearSlotHover();
+      if (slot) {
+        tryPlaceBadge(activeBadge, slot);
+      } else {
+        resetPointerBadge(activeBadge);
+      }
+      activeBadge = null;
+    }
+
+    function cancelPointerDrag() {
+      if (activeBadge) {
+        resetPointerBadge(activeBadge);
+      }
+      clearSlotHover();
+      activeBadge = null;
+    }
+
+    function moveBadge(x, y) {
+      activeBadge.style.left = `${x}px`;
+      activeBadge.style.top = `${y}px`;
+    }
+
+    function findSlotAt(x, y) {
+      const badge = activeBadge;
+      badge.style.pointerEvents = "none";
+      const element = document.elementFromPoint(x, y);
+      badge.style.pointerEvents = "";
+      return element ? element.closest(".slot") : null;
+    }
+
+    function clearSlotHover() {
+      document.querySelectorAll(".slot.is-over").forEach(slot => slot.classList.remove("is-over"));
+    }
+
+    function tryPlaceBadge(badge, slot) {
+      if (!badge || !slot || badge.classList.contains("placed")) {
+        if (badge) {
+          resetPointerBadge(badge);
+        }
+        return;
+      }
+
+      if (badge.dataset.stageId === slot.dataset.stageId) {
+        resetPointerBadge(badge);
+        badge.classList.add("placed");
+        slot.classList.add("correct");
+        slot.appendChild(badge);
+        placed.add(badge.dataset.stageId);
+        checkVictory();
+      } else {
+        badge.classList.add("wrong");
+        setTimeout(() => {
+          badge.classList.remove("wrong");
+          resetPointerBadge(badge);
+        }, 280);
+      }
+    }
+
+    function resetPointerBadge(badge) {
+      badge.classList.remove("dragging");
+      badge.style.left = "";
+      badge.style.top = "";
+      badge.style.pointerEvents = "";
+      badge.removeEventListener("pointermove", onPointerMove);
+      badge.removeEventListener("pointerup", endPointerDrag);
+      badge.removeEventListener("pointercancel", cancelPointerDrag);
+    }
+
+    function checkVictory() {
+      if (placed.size === STAGES.length) {
+        durationText.textContent = formatDuration(Date.now() - Number(localStorage.getItem(START_KEY) || Date.now()));
+        doorGame.style.display = "none";
+        victory.classList.add("show");
+      }
+    }
+
+    function formatDuration(ms) {
+      const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+      const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const seconds = String(totalSeconds % 60).padStart(2, "0");
+      return `${minutes} 分 ${seconds} 秒`;
+    }
+
+    function clearLocalProgress() {
+      [...STAGES.map(stage => stage.key), START_KEY].forEach(key => localStorage.removeItem(key));
+      renderMap();
+    }
+
+    function clearAllProgress() {
+      clearLocalProgress();
+      sessionStorage.removeItem(COVER_KEY);
+    }
+
+    document.querySelectorAll(".hotspot").forEach(hotspot => {
+      hotspot.addEventListener("click", () => {
+        const stageId = hotspot.dataset.stageId;
+        if (stageId === "gate") {
+          openDoor();
+          return;
+        }
+        const stage = STAGES.find(item => item.id === stageId);
+        if (stage) {
+          window.location.href = stage.url;
+        }
+      });
+    });
+
+    clearButton.addEventListener("click", clearLocalProgress);
+    closeDoorButton.addEventListener("click", () => doorModal.classList.remove("show"));
+    againButton.addEventListener("click", () => {
+      clearAllProgress();
+      doorModal.classList.remove("show");
+      coverScreen.classList.remove("hide");
+      setupCover();
+    });
+    doorModal.addEventListener("click", event => {
+      if (event.target === doorModal) {
+        doorModal.classList.remove("show");
+      }
+    });
+
+    setupCover();
+    renderMap();
+  </script>
+</body>
+</html>

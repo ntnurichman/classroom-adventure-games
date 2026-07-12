@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成語填字</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f2dfae;
+      --paper-deep: #dfc487;
+      --ink: #1f1610;
+      --muted: #735a37;
+      --red: #b83228;
+      --red-bright: #d94a3d;
+      --green: #3f8f54;
+      --wood: #efd394;
+      --line: rgba(107, 70, 32, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .map-link {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 1px solid rgba(184, 50, 40, 0.34);
+      border-radius: 999px;
+      background: rgba(255, 247, 219, 0.86);
+      color: var(--red);
+      text-decoration: none;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(96, 58, 27, 0.16);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.32), transparent 24rem),
+        radial-gradient(circle at 82% 24%, rgba(159, 81, 38, 0.14), transparent 26rem),
+        linear-gradient(135deg, #f6e7bf, var(--paper) 46%, #e8cc8f);
+      color: var(--ink);
+      font-family: "Noto Serif TC", "PMingLiU", "Microsoft JhengHei", serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      background:
+        repeating-linear-gradient(0deg, rgba(120, 88, 48, 0.045) 0 1px, transparent 1px 9px),
+        repeating-linear-gradient(90deg, rgba(120, 88, 48, 0.035) 0 1px, transparent 1px 12px);
+      mix-blend-mode: multiply;
+      opacity: 0.7;
+    }
+
+    .app {
+      position: relative;
+      width: min(980px, 94vw);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 28px 0 34px;
+    }
+
+    .scroll-panel {
+      border: 1px solid rgba(125, 78, 35, 0.28);
+      border-radius: 22px;
+      background: rgba(255, 247, 219, 0.72);
+      box-shadow: 0 24px 70px rgba(96, 58, 27, 0.18), inset 0 0 48px rgba(255, 255, 255, 0.34);
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, rgba(184, 50, 40, 0.09), rgba(255, 255, 255, 0.13));
+    }
+
+    h1 {
+      margin: 0;
+      color: #3a2416;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .progress {
+      flex: 0 0 auto;
+      min-width: 120px;
+      padding: 12px 14px;
+      border: 1px solid rgba(184, 50, 40, 0.28);
+      border-radius: 14px;
+      background: rgba(255, 247, 219, 0.7);
+      color: var(--red);
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .game {
+      padding: 28px 24px 26px;
+    }
+
+    .idiom-board {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: clamp(8px, 2vw, 14px);
+      margin: 8px auto 18px;
+    }
+
+    .idiom-char,
+    .blank {
+      display: grid;
+      place-items: center;
+      width: clamp(58px, 11vw, 92px);
+      aspect-ratio: 1;
+      font-size: clamp(2.1rem, 7vw, 4.25rem);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .idiom-char {
+      color: #24150d;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .blank {
+      position: relative;
+      border: 3px solid var(--red);
+      background:
+        linear-gradient(45deg, transparent calc(50% - 1px), rgba(184, 50, 40, 0.42) calc(50% - 1px), rgba(184, 50, 40, 0.42) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(-45deg, transparent calc(50% - 1px), rgba(184, 50, 40, 0.42) calc(50% - 1px), rgba(184, 50, 40, 0.42) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(90deg, transparent calc(50% - 1px), rgba(184, 50, 40, 0.42) calc(50% - 1px), rgba(184, 50, 40, 0.42) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(0deg, transparent calc(50% - 1px), rgba(184, 50, 40, 0.42) calc(50% - 1px), rgba(184, 50, 40, 0.42) calc(50% + 1px), transparent calc(50% + 1px)),
+        rgba(255, 247, 219, 0.76);
+      color: var(--red);
+      box-shadow: inset 0 0 18px rgba(184, 50, 40, 0.06);
+    }
+
+    .blank.is-over {
+      box-shadow: 0 0 0 5px rgba(184, 50, 40, 0.12), inset 0 0 20px rgba(184, 50, 40, 0.16);
+    }
+
+    .blank.correct {
+      border-color: var(--red);
+      color: var(--red);
+      animation: stamp 0.22s ease-out;
+    }
+
+    .feedback {
+      min-height: 118px;
+      margin: 0 auto 18px;
+      padding: 18px;
+      border: 1px dashed rgba(115, 90, 55, 0.32);
+      border-radius: 16px;
+      background: rgba(255, 247, 219, 0.48);
+      text-align: center;
+    }
+
+    .feedback h2 {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: 1.6rem;
+    }
+
+    .feedback p {
+      max-width: 680px;
+      margin: 0 auto 14px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+
+    .feedback.hidden {
+      visibility: hidden;
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid rgba(125, 78, 35, 0.22);
+      border-radius: 18px;
+      background: rgba(128, 78, 35, 0.08);
+    }
+
+    .tile {
+      display: grid;
+      place-items: center;
+      min-height: 62px;
+      border: 1px solid rgba(112, 70, 30, 0.34);
+      border-radius: 13px;
+      background:
+        linear-gradient(100deg, rgba(255, 255, 255, 0.32), transparent 34%),
+        repeating-linear-gradient(90deg, rgba(116, 70, 31, 0.07) 0 4px, transparent 4px 14px),
+        var(--wood);
+      color: #1c120d;
+      cursor: grab;
+      font-size: 2rem;
+      font-weight: 900;
+      box-shadow: 0 8px 18px rgba(105, 67, 28, 0.16);
+      touch-action: none;
+      user-select: none;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+    }
+
+    .tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 22px rgba(105, 67, 28, 0.22);
+    }
+
+    .tile.dragging {
+      position: fixed;
+      z-index: 20;
+      width: var(--drag-width);
+      height: var(--drag-height);
+      pointer-events: none;
+      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 16px 34px rgba(105, 67, 28, 0.32);
+    }
+
+    .tile.locked {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tile.wrong {
+      animation: wrongFlash 0.2s ease;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+    }
+
+    button {
+      min-width: 160px;
+      min-height: 46px;
+      border: 1px solid rgba(184, 50, 40, 0.34);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #c64235, #8d211b);
+      color: #fff7df;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 900;
+      box-shadow: 0 10px 22px rgba(96, 41, 24, 0.18);
+    }
+
+    .result-screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(78, 51, 25, 0.36);
+      backdrop-filter: blur(6px);
+      z-index: 30;
+    }
+
+    .result-screen.show {
+      display: grid;
+    }
+
+    .result-box {
+      width: min(92vw, 430px);
+      padding: 28px;
+      border: 1px solid rgba(184, 50, 40, 0.28);
+      border-radius: 22px;
+      background: #fff1c8;
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(86, 51, 21, 0.3);
+    }
+
+    .result-box h2 {
+      margin: 0 0 10px;
+      color: var(--red);
+      font-size: 2rem;
+    }
+
+    .result-box p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+
+    @keyframes stamp {
+      from {
+        transform: scale(1.28) rotate(-3deg);
+        opacity: 0.4;
+      }
+      to {
+        transform: scale(1) rotate(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes wrongFlash {
+      0%, 100% {
+        transform: translateX(0);
+        box-shadow: 0 8px 18px rgba(105, 67, 28, 0.16);
+      }
+      45% {
+        transform: translateX(-7px);
+        box-shadow: 0 0 22px rgba(217, 74, 61, 0.72);
+      }
+      75% {
+        transform: translateX(6px);
+        box-shadow: 0 0 22px rgba(217, 74, 61, 0.72);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        width: min(100%, 720px);
+        padding: 12px;
+      }
+
+      header {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 18px;
+      }
+
+      .progress {
+        width: 100%;
+      }
+
+      .game {
+        padding: 20px 14px;
+      }
+
+      .tiles {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .tile {
+        min-height: 58px;
+        font-size: 1.85rem;
+      }
+
+      .feedback {
+        min-height: 130px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="map-link" href="../大冒險地圖/index.html">← 回到大地圖</a>
+  <main class="app">
+    <section class="scroll-panel">
+      <header>
+        <div>
+          <h1>成語填字</h1>
+          <p class="subtitle">拖曳字卡，補完成語中的空格</p>
+        </div>
+        <div class="progress">第 <span id="questionNo">1</span> / 5 題</div>
+      </header>
+
+      <div class="game">
+        <div class="idiom-board" id="idiomBoard" aria-label="成語題目"></div>
+
+        <section class="feedback hidden" id="feedback" aria-live="polite">
+          <h2>✓ 答對！</h2>
+          <p id="meaning"></p>
+          <div class="actions">
+            <button id="nextButton" type="button">下一題</button>
+          </div>
+        </section>
+
+        <div class="tiles" id="tiles" aria-label="可拖曳字卡"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="result-screen" id="resultScreen" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="result-box">
+      <h2 id="resultTitle">挑戰完成</h2>
+      <p>總成績：<span id="scoreText">5 / 5</span></p>
+      <button id="restartButton" type="button">重新挑戰</button>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      { 成語: "一鳴驚人", 缺字: [1, 2], 答案: ["鳴", "驚"], 意思: "比喻平時默默無聞，突然有驚人表現。" },
+      { 成語: "風花雪月", 缺字: [1, 3], 答案: ["花", "月"], 意思: "原指四時景色，後比喻浮華空洞的詩文。" },
+      { 成語: "三番五次", 缺字: [1, 3], 答案: ["番", "次"], 意思: "形容次數很多。" },
+      { 成語: "一字千金", 缺字: [1, 3], 答案: ["字", "金"], 意思: "形容文字價值極高。" },
+      { 成語: "畫龍點睛", 缺字: [1, 3], 答案: ["龍", "睛"], 意思: "比喻在關鍵處點明要旨。" },
+      { 成語: "井底之蛙", 缺字: [1, 3], 答案: ["底", "蛙"], 意思: "比喻見識狹小的人。" },
+      { 成語: "亡羊補牢", 缺字: [1, 3], 答案: ["羊", "牢"], 意思: "比喻出了差錯後及時補救，仍可避免更大損失。" },
+      { 成語: "守株待兔", 缺字: [1, 3], 答案: ["株", "兔"], 意思: "比喻拘泥舊經驗，不知變通。" },
+      { 成語: "杯弓蛇影", 缺字: [1, 2], 答案: ["弓", "蛇"], 意思: "比喻疑神疑鬼，自相驚擾。" },
+      { 成語: "刻舟求劍", 缺字: [1, 3], 答案: ["舟", "劍"], 意思: "比喻不懂事物已變，仍用老方法處理問題。" },
+      { 成語: "狐假虎威", 缺字: [1, 2], 答案: ["假", "虎"], 意思: "比喻仰仗別人的權勢來欺壓人。" },
+      { 成語: "雪中送炭", 缺字: [1, 3], 答案: ["中", "炭"], 意思: "比喻在別人急需時給予幫助。" }
+    ];
+
+    const DISTRACTORS = "天地山水日月雲雨春秋仁義禮智信忠孝勇善惡明清唐宋秦漢江河書墨竹梅蘭菊";
+    const TOTAL_ROUNDS = 5;
+
+    const idiomBoard = document.getElementById("idiomBoard");
+    const tilesEl = document.getElementById("tiles");
+    const feedback = document.getElementById("feedback");
+    const meaningEl = document.getElementById("meaning");
+    const nextButton = document.getElementById("nextButton");
+    const restartButton = document.getElementById("restartButton");
+    const questionNoEl = document.getElementById("questionNo");
+    const resultScreen = document.getElementById("resultScreen");
+    const scoreText = document.getElementById("scoreText");
+
+    let gameQuestions = [];
+    let currentIndex = 0;
+    let filled = {};
+    let lockedTileIds = new Set();
+    let activeTile = null;
+    let audioCtx = null;
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame() {
+      gameQuestions = shuffle(QUESTIONS).slice(0, TOTAL_ROUNDS);
+      currentIndex = 0;
+      resultScreen.classList.remove("show");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      filled = {};
+      lockedTileIds = new Set();
+      feedback.classList.add("hidden");
+      questionNoEl.textContent = currentIndex + 1;
+      renderIdiom();
+      renderTiles();
+    }
+
+    function currentQuestion() {
+      return gameQuestions[currentIndex];
+    }
+
+    function renderIdiom() {
+      const question = currentQuestion();
+      const chars = [...question.成語];
+      idiomBoard.innerHTML = "";
+
+      chars.forEach((char, index) => {
+        if (question.缺字.includes(index)) {
+          const blank = document.createElement("div");
+          blank.className = "blank";
+          blank.dataset.blankIndex = index;
+          blank.textContent = filled[index] || "□";
+          if (filled[index]) {
+            blank.classList.add("correct");
+          }
+          idiomBoard.appendChild(blank);
+        } else {
+          const cell = document.createElement("div");
+          cell.className = "idiom-char";
+          cell.textContent = char;
+          idiomBoard.appendChild(cell);
+        }
+      });
+    }
+
+    function renderTiles() {
+      const question = currentQuestion();
+      const answerChars = [...question.答案];
+      const blocked = new Set([...question.成語]);
+      const distractors = shuffle([...DISTRACTORS].filter(char => !blocked.has(char))).slice(0, 13);
+      const tileChars = shuffle([...answerChars, ...distractors]);
+
+      tilesEl.innerHTML = "";
+      tileChars.forEach((char, index) => {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        tile.dataset.char = char;
+        tile.dataset.tileId = `tile-${currentIndex}-${index}-${char}`;
+        tile.textContent = char;
+        tile.addEventListener("pointerdown", startDrag);
+        tilesEl.appendChild(tile);
+      });
+    }
+
+    function startDrag(event) {
+      const tile = event.currentTarget;
+      if (lockedTileIds.has(tile.dataset.tileId) || !feedback.classList.contains("hidden")) {
+        return;
+      }
+
+      event.preventDefault();
+      getAudioContext();
+      const rect = tile.getBoundingClientRect();
+      activeTile = {
+        element: tile,
+        tileId: tile.dataset.tileId,
+        char: tile.dataset.char,
+        originParent: tile.parentElement,
+        originNext: tile.nextSibling,
+        width: rect.width,
+        height: rect.height
+      };
+
+      tile.style.setProperty("--drag-width", `${rect.width}px`);
+      tile.style.setProperty("--drag-height", `${rect.height}px`);
+      tile.classList.add("dragging");
+      moveTile(event.clientX, event.clientY);
+      tile.setPointerCapture(event.pointerId);
+      tile.addEventListener("pointermove", onDragMove);
+      tile.addEventListener("pointerup", endDrag);
+      tile.addEventListener("pointercancel", cancelDrag);
+    }
+
+    function onDragMove(event) {
+      if (!activeTile) {
+        return;
+      }
+      moveTile(event.clientX, event.clientY);
+      highlightBlank(event.clientX, event.clientY);
+    }
+
+    function endDrag(event) {
+      if (!activeTile) {
+        return;
+      }
+
+      const blank = findBlankAt(event.clientX, event.clientY);
+      clearHighlights();
+
+      if (blank) {
+        handleDrop(blank);
+      } else {
+        returnTile();
+      }
+    }
+
+    function cancelDrag() {
+      clearHighlights();
+      returnTile();
+    }
+
+    function moveTile(x, y) {
+      activeTile.element.style.left = `${x}px`;
+      activeTile.element.style.top = `${y}px`;
+    }
+
+    function findBlankAt(x, y) {
+      const dragged = activeTile.element;
+      dragged.style.pointerEvents = "none";
+      const element = document.elementFromPoint(x, y);
+      dragged.style.pointerEvents = "";
+      return element ? element.closest(".blank") : null;
+    }
+
+    function highlightBlank(x, y) {
+      clearHighlights();
+      const blank = findBlankAt(x, y);
+      if (blank && !filled[blank.dataset.blankIndex]) {
+        blank.classList.add("is-over");
+      }
+    }
+
+    function clearHighlights() {
+      document.querySelectorAll(".blank.is-over").forEach(blank => {
+        blank.classList.remove("is-over");
+      });
+    }
+
+    function handleDrop(blank) {
+      const question = currentQuestion();
+      const blankIndex = Number(blank.dataset.blankIndex);
+      const answerPosition = question.缺字.indexOf(blankIndex);
+      const expected = question.答案[answerPosition];
+
+      if (!filled[blankIndex] && activeTile.char === expected) {
+        filled[blankIndex] = activeTile.char;
+        lockedTileIds.add(activeTile.tileId);
+        activeTile.element.classList.add("locked");
+        cleanupDragStyles();
+        renderIdiom();
+        playCorrectSound();
+        checkQuestionComplete();
+      } else {
+        playWrongSound();
+        activeTile.element.classList.add("wrong");
+        setTimeout(() => {
+          if (activeTile) {
+            activeTile.element.classList.remove("wrong");
+          }
+          returnTile();
+        }, 200);
+      }
+    }
+
+    function returnTile() {
+      if (!activeTile) {
+        return;
+      }
+
+      cleanupDragStyles();
+      activeTile = null;
+    }
+
+    function cleanupDragStyles() {
+      const tile = activeTile.element;
+      tile.classList.remove("dragging");
+      tile.style.left = "";
+      tile.style.top = "";
+      tile.style.pointerEvents = "";
+      tile.removeEventListener("pointermove", onDragMove);
+      tile.removeEventListener("pointerup", endDrag);
+      tile.removeEventListener("pointercancel", cancelDrag);
+    }
+
+    function checkQuestionComplete() {
+      const question = currentQuestion();
+      const complete = question.缺字.every(index => filled[index]);
+
+      if (complete) {
+        meaningEl.textContent = question.意思;
+        feedback.classList.remove("hidden");
+      }
+      activeTile = null;
+    }
+
+    function nextQuestion() {
+      if (currentIndex < TOTAL_ROUNDS - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        localStorage.setItem("cert_idiom", "true");
+        scoreText.textContent = `${TOTAL_ROUNDS} / ${TOTAL_ROUNDS}`;
+        resultScreen.classList.add("show");
+      }
+    }
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(frequency, duration, type, volume, slideTo) {
+      const ctx = getAudioContext();
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
+
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, now);
+      if (slideTo) {
+        oscillator.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+      }
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(now);
+      oscillator.stop(now + duration + 0.03);
+    }
+
+    function playCorrectSound() {
+      playTone(660, 0.08, "sine", 0.06, 990);
+      setTimeout(() => playTone(1046, 0.12, "triangle", 0.045, 1320), 70);
+    }
+
+    function playWrongSound() {
+      playTone(180, 0.12, "sawtooth", 0.04, 120);
+    }
+
+    nextButton.addEventListener("click", nextQuestion);
+    restartButton.addEventListener("click", startGame);
+    startGame();
+  </script>
+</body>
+</html>

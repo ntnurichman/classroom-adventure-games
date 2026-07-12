@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>貪吃蛇</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #05060d;
+      --panel: rgba(8, 10, 22, 0.88);
+      --pink: #ff2bd6;
+      --blue: #18e8ff;
+      --green: #39ff72;
+      --text: #f7fbff;
+      --muted: #99a8bd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        radial-gradient(circle at 18% 16%, rgba(255, 43, 214, 0.28), transparent 24rem),
+        radial-gradient(circle at 82% 28%, rgba(24, 232, 255, 0.23), transparent 25rem),
+        radial-gradient(circle at 50% 94%, rgba(57, 255, 114, 0.18), transparent 22rem),
+        var(--bg);
+      background-size: 42px 42px, 42px 42px, auto, auto, auto, auto;
+      color: var(--text);
+      font-family: "Orbitron", "Microsoft JhengHei", Arial, sans-serif;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      background: linear-gradient(rgba(255, 255, 255, 0.035) 50%, transparent 50%);
+      background-size: 100% 4px;
+      mix-blend-mode: screen;
+      opacity: 0.18;
+    }
+
+    .game-shell {
+      width: min(92vw, 540px);
+      padding: 18px;
+      border: 1px solid rgba(24, 232, 255, 0.45);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow:
+        0 0 24px rgba(24, 232, 255, 0.18),
+        0 0 42px rgba(255, 43, 214, 0.12),
+        0 28px 80px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(14px);
+      transition: filter 1.2s ease, opacity 1.2s ease, transform 0.3s ease;
+    }
+
+    .game-shell.shake {
+      animation: screenShake 0.3s linear;
+    }
+
+    .game-shell.slow-fade {
+      filter: grayscale(0.55) blur(1px);
+      opacity: 0.5;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--text);
+      font-size: 1.32rem;
+      font-weight: 900;
+      letter-spacing: 0;
+      text-shadow:
+        0 0 10px rgba(24, 232, 255, 0.72),
+        0 0 18px rgba(255, 43, 214, 0.45);
+    }
+
+    .score {
+      min-width: 128px;
+      padding: 10px 14px;
+      border: 1px solid rgba(57, 255, 114, 0.55);
+      border-radius: 999px;
+      background: rgba(4, 8, 16, 0.9);
+      color: var(--green);
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 0 18px rgba(57, 255, 114, 0.17);
+      text-shadow: 0 0 10px rgba(57, 255, 114, 0.78);
+      transform-origin: center;
+    }
+
+    .score.pop {
+      animation: scorePop 0.2s ease-out;
+    }
+
+    .board-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 1px solid rgba(255, 43, 214, 0.52);
+      border-radius: 20px;
+      background: #050711;
+      box-shadow:
+        inset 0 0 34px rgba(24, 232, 255, 0.12),
+        0 0 28px rgba(255, 43, 214, 0.18);
+    }
+
+    .board-wrap::after {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      border-radius: inherit;
+      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hint {
+      margin: 13px 2px 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+      text-shadow: 0 0 8px rgba(24, 232, 255, 0.35);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 22px;
+      background: rgba(3, 4, 10, 0.72);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal.show {
+      display: grid;
+    }
+
+    .dialog {
+      width: min(90vw, 350px);
+      padding: 26px;
+      border: 1px solid rgba(255, 43, 214, 0.58);
+      border-radius: 22px;
+      background: rgba(8, 10, 22, 0.96);
+      box-shadow:
+        0 0 24px rgba(255, 43, 214, 0.28),
+        0 0 34px rgba(24, 232, 255, 0.18),
+        0 22px 70px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      animation: modalIn 0.28s ease-out;
+    }
+
+    .dialog h2 {
+      margin: 0 0 8px;
+      color: var(--pink);
+      font-size: 2rem;
+      letter-spacing: 0;
+      text-shadow: 0 0 16px rgba(255, 43, 214, 0.85);
+    }
+
+    .dialog p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    button {
+      width: 100%;
+      min-height: 50px;
+      border: 1px solid rgba(57, 255, 114, 0.55);
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      color: #04100d;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 900;
+      box-shadow:
+        0 0 20px rgba(57, 255, 114, 0.24),
+        0 10px 26px rgba(24, 232, 255, 0.2);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    @keyframes scorePop {
+      0% { transform: scale(1); }
+      55% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-7px, 5px); }
+      30% { transform: translate(6px, -4px); }
+      45% { transform: translate(-5px, -6px); }
+      60% { transform: translate(6px, 5px); }
+      75% { transform: translate(-4px, 3px); }
+      90% { transform: translate(3px, -3px); }
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @media (max-width: 420px) {
+      .game-shell {
+        padding: 14px;
+        border-radius: 22px;
+      }
+
+      h1 {
+        font-size: 1rem;
+      }
+
+      .score {
+        min-width: 112px;
+        padding-inline: 10px;
+        font-size: 0.78rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell" id="gameShell">
+    <div class="top-bar">
+      <h1>貪吃蛇</h1>
+      <div class="score" id="scoreBadge">分數 <span id="score">0</span></div>
+    </div>
+    <div class="board-wrap">
+      <canvas id="game" width="480" height="480" aria-label="貪吃蛇遊戲畫面"></canvas>
+    </div>
+    <p class="hint">使用方向鍵控制移動</p>
+  </main>
+
+  <div class="modal" id="gameOverModal" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+    <div class="dialog">
+      <h2 id="gameOverTitle">Game Over</h2>
+      <p>最後分數：<span id="finalScore">0</span></p>
+      <button id="restartButton" type="button">重新開始</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+    const scoreBadge = document.getElementById("scoreBadge");
+    const finalScoreEl = document.getElementById("finalScore");
+    const modal = document.getElementById("gameOverModal");
+    const restartButton = document.getElementById("restartButton");
+    const gameShell = document.getElementById("gameShell");
+
+    const gridSize = 20;
+    const tileCount = canvas.width / gridSize;
+    const tickMs = 115;
+
+    let snake;
+    let food;
+    let direction;
+    let nextDirection;
+    let score;
+    let gameTimer;
+    let animationId;
+    let isGameOver;
+    let particles = [];
+    let trails = [];
+    let snakeGlowUntil = 0;
+    let audioCtx;
+
+    function resetGame() {
+      snake = [
+        { x: 10, y: 12 },
+        { x: 9, y: 12 },
+        { x: 8, y: 12 }
+      ];
+      direction = { x: 1, y: 0 };
+      nextDirection = { x: 1, y: 0 };
+      score = 0;
+      isGameOver = false;
+      particles = [];
+      trails = [];
+      scoreEl.textContent = score;
+      finalScoreEl.textContent = score;
+      modal.classList.remove("show");
+      gameShell.classList.remove("shake", "slow-fade");
+      placeFood();
+      clearInterval(gameTimer);
+      cancelAnimationFrame(animationId);
+      gameTimer = setInterval(updateGame, tickMs);
+      animationId = requestAnimationFrame(drawGame);
+    }
+
+    function placeFood() {
+      do {
+        food = {
+          x: Math.floor(Math.random() * tileCount),
+          y: Math.floor(Math.random() * tileCount)
+        };
+      } while (snake.some(segment => segment.x === food.x && segment.y === food.y));
+    }
+
+    function updateGame() {
+      direction = nextDirection;
+      const head = snake[0];
+      trails.unshift({
+        x: head.x,
+        y: head.y,
+        life: 1
+      });
+      trails = trails.slice(0, 14);
+
+      const newHead = {
+        x: head.x + direction.x,
+        y: head.y + direction.y
+      };
+
+      const hitWall =
+        newHead.x < 0 ||
+        newHead.x >= tileCount ||
+        newHead.y < 0 ||
+        newHead.y >= tileCount;
+      const hitSelf = snake.some(segment => segment.x === newHead.x && segment.y === newHead.y);
+
+      if (hitWall || hitSelf) {
+        endGame();
+        return;
+      }
+
+      snake.unshift(newHead);
+
+      if (newHead.x === food.x && newHead.y === food.y) {
+        score += 10;
+        scoreEl.textContent = score;
+        popScore();
+        snakeGlowUntil = performance.now() + 280;
+        burstParticles(food.x, food.y);
+        playEatSound();
+        placeFood();
+      } else {
+        snake.pop();
+      }
+    }
+
+    function drawGame(time = 0) {
+      ctx.fillStyle = "rgba(5, 7, 17, 0.74)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      drawGrid();
+      drawTrails();
+      drawFood(time);
+      drawSnake(time);
+      updateParticles();
+      drawParticles();
+
+      if (!isGameOver || particles.length > 0) {
+        animationId = requestAnimationFrame(drawGame);
+      }
+    }
+
+    function drawGrid() {
+      ctx.save();
+      ctx.strokeStyle = "rgba(24, 232, 255, 0.09)";
+      ctx.lineWidth = 1;
+
+      for (let i = 1; i < tileCount; i++) {
+        const pos = i * gridSize;
+        ctx.beginPath();
+        ctx.moveTo(pos, 0);
+        ctx.lineTo(pos, canvas.height);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, pos);
+        ctx.lineTo(canvas.width, pos);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawTrails() {
+      trails.forEach((trail, index) => {
+        const alpha = Math.max(0, trail.life - index * 0.035);
+        const size = gridSize - 2 + alpha * 8;
+        const offset = (gridSize - size) / 2;
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.42;
+        ctx.shadowColor = "#39ff72";
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = index % 2 === 0 ? "#18e8ff" : "#39ff72";
+        roundRect(trail.x * gridSize + offset, trail.y * gridSize + offset, size, size, 8);
+        ctx.fill();
+        ctx.restore();
+        trail.life *= 0.82;
+      });
+      trails = trails.filter(trail => trail.life > 0.08);
+    }
+
+    function drawSnake(time) {
+      const glowBoost = time < snakeGlowUntil;
+
+      snake.forEach((segment, index) => {
+        const x = segment.x * gridSize + 2;
+        const y = segment.y * gridSize + 2;
+        const size = gridSize - 4;
+        const hueShift = index / Math.max(1, snake.length - 1);
+        const gradient = ctx.createLinearGradient(x, y, x + size, y + size);
+        gradient.addColorStop(0, index === 0 ? "#f8ff9c" : "#39ff72");
+        gradient.addColorStop(0.52, hueShift > 0.5 ? "#18e8ff" : "#74ff8d");
+        gradient.addColorStop(1, "#ff2bd6");
+
+        ctx.save();
+        ctx.shadowColor = glowBoost ? "#f8ff9c" : index === 0 ? "#39ff72" : "#18e8ff";
+        ctx.shadowBlur = glowBoost ? 26 : 12;
+        ctx.fillStyle = gradient;
+        roundRect(x, y, size, size, index === 0 ? 7 : 6);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function drawFood(time) {
+      const pulse = 1 + Math.sin(time / 145) * 0.18;
+      const centerX = food.x * gridSize + gridSize / 2;
+      const centerY = food.y * gridSize + gridSize / 2;
+      const size = (gridSize - 7) * pulse;
+      const x = centerX - size / 2;
+      const y = centerY - size / 2;
+
+      ctx.save();
+      ctx.shadowColor = "#ff2bd6";
+      ctx.shadowBlur = 18 + pulse * 12;
+      const gradient = ctx.createRadialGradient(centerX, centerY, 1, centerX, centerY, size);
+      gradient.addColorStop(0, "#fff4fb");
+      gradient.addColorStop(0.32, "#ff3b3b");
+      gradient.addColorStop(1, "#ff2bd6");
+      ctx.fillStyle = gradient;
+      roundRect(x, y, size, size, 8);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function updateParticles() {
+      particles.forEach(particle => {
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+        particle.vy += 0.035;
+        particle.life -= 0.035;
+        particle.spin += particle.spinSpeed;
+      });
+      particles = particles.filter(particle => particle.life > 0);
+    }
+
+    function drawParticles() {
+      particles.forEach(particle => {
+        ctx.save();
+        ctx.translate(particle.x, particle.y);
+        ctx.rotate(particle.spin);
+        ctx.globalAlpha = Math.max(0, particle.life);
+        ctx.shadowColor = particle.color;
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = particle.color;
+        drawStar(0, 0, particle.size, particle.size * 0.44, 5);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function burstParticles(tileX, tileY) {
+      const colors = ["#ff2bd6", "#18e8ff", "#39ff72", "#fff36b"];
+      const centerX = tileX * gridSize + gridSize / 2;
+      const centerY = tileY * gridSize + gridSize / 2;
+
+      for (let i = 0; i < 14; i++) {
+        const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.35;
+        const speed = 1.4 + Math.random() * 2.6;
+        particles.push({
+          x: centerX,
+          y: centerY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 3.5 + Math.random() * 3.5,
+          color: colors[i % colors.length],
+          life: 1,
+          spin: Math.random() * Math.PI,
+          spinSpeed: -0.18 + Math.random() * 0.36
+        });
+      }
+    }
+
+    function drawStar(x, y, outerRadius, innerRadius, points) {
+      ctx.beginPath();
+      for (let i = 0; i < points * 2; i++) {
+        const radius = i % 2 === 0 ? outerRadius : innerRadius;
+        const angle = -Math.PI / 2 + (i * Math.PI) / points;
+        const px = x + Math.cos(angle) * radius;
+        const py = y + Math.sin(angle) * radius;
+        if (i === 0) {
+          ctx.moveTo(px, py);
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
+      ctx.closePath();
+    }
+
+    function roundRect(x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + width, y, x + width, y + height, radius);
+      ctx.arcTo(x + width, y + height, x, y + height, radius);
+      ctx.arcTo(x, y + height, x, y, radius);
+      ctx.arcTo(x, y, x + width, y, radius);
+      ctx.closePath();
+    }
+
+    function endGame() {
+      isGameOver = true;
+      clearInterval(gameTimer);
+      playGameOverSound();
+      finalScoreEl.textContent = score;
+      gameShell.classList.add("shake", "slow-fade");
+      setTimeout(() => {
+        modal.classList.add("show");
+        restartButton.focus();
+      }, 320);
+    }
+
+    function popScore() {
+      scoreBadge.classList.remove("pop");
+      void scoreBadge.offsetWidth;
+      scoreBadge.classList.add("pop");
+    }
+
+    function setDirection(next) {
+      const reversing = next.x === -direction.x && next.y === -direction.y;
+      if (!reversing && !isGameOver) {
+        nextDirection = next;
+        playKeySound();
+      }
+    }
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone({ frequency, duration, type = "sine", volume = 0.08, slideTo }) {
+      const ctxAudio = getAudioContext();
+      const oscillator = ctxAudio.createOscillator();
+      const gain = ctxAudio.createGain();
+      const now = ctxAudio.currentTime;
+
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, now);
+      if (slideTo) {
+        oscillator.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+      }
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      oscillator.connect(gain);
+      gain.connect(ctxAudio.destination);
+      oscillator.start(now);
+      oscillator.stop(now + duration + 0.02);
+    }
+
+    function playKeySound() {
+      playTone({ frequency: 420, duration: 0.045, type: "square", volume: 0.025, slideTo: 620 });
+    }
+
+    function playEatSound() {
+      playTone({ frequency: 660, duration: 0.09, type: "triangle", volume: 0.07, slideTo: 1180 });
+      setTimeout(() => {
+        playTone({ frequency: 990, duration: 0.08, type: "triangle", volume: 0.05, slideTo: 1500 });
+      }, 55);
+    }
+
+    function playGameOverSound() {
+      playTone({ frequency: 230, duration: 0.18, type: "sawtooth", volume: 0.075, slideTo: 80 });
+      setTimeout(() => {
+        playTone({ frequency: 140, duration: 0.18, type: "sawtooth", volume: 0.055, slideTo: 52 });
+      }, 110);
+    }
+
+    document.addEventListener("keydown", event => {
+      const directions = {
+        ArrowUp: { x: 0, y: -1 },
+        ArrowDown: { x: 0, y: 1 },
+        ArrowLeft: { x: -1, y: 0 },
+        ArrowRight: { x: 1, y: 0 }
+      };
+
+      if (directions[event.key]) {
+        event.preventDefault();
+        setDirection(directions[event.key]);
+      }
+    });
+
+    restartButton.addEventListener("click", () => {
+      playKeySound();
+      resetGame();
+    });
+
+    resetGame();
+  </script>
+</body>
+</html>
